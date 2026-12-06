@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr" class="b-page" data-b-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pelyo bureau · système d'interface</title>
+<script>
+/* Garde-fous avant le premier rendu : thème mémorisé, densité, file d'erreurs.
+   ES5, aucune dépendance. Doit rester en tête, avant la feuille de style. */
+(function () {
+  "use strict";
+  var h = document.documentElement;
+  window.__bErreurs = [];
+  window.addEventListener("error", function (e) {
+    if (window.__bErreurs && window.__bErreurs.push) { window.__bErreurs.push({ erreur: e.error || e.message, origine: "démarrage" }); }
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    if (window.__bErreurs && window.__bErreurs.push) { window.__bErreurs.push({ erreur: e.reason, origine: "démarrage" }); }
+  });
+  try {
+    var t = window.localStorage.getItem("pelyo.bureau.theme");
+    if (t === "clair" || t === "sombre") { h.setAttribute("data-b-theme", t); }
+    var m = window.localStorage.getItem("pelyo.bureau.mouvement");
+    if (m === "reduit") { h.setAttribute("data-b-mouvement", "reduit"); }
+  } catch (e) { /* stockage indisponible : valeurs par défaut */ }
+  function mesurer() {
+    var l = window.innerWidth, ht = window.innerHeight;
+    h.setAttribute("data-b-densite", ht < 800 ? "compacte" : "confortable");
+    if (l < 1024) { h.setAttribute("data-b-petit", ""); } else { h.removeAttribute("data-b-petit"); }
+  }
+  mesurer();
+  window.addEventListener("resize", mesurer);
+}());
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap">
+<link rel="stylesheet" href="src/bureau.css?v=0.23.0-2c5f925">
+<link rel="icon" href="assets/logo-toque.png">
+<meta name="robots" content="noindex, nofollow"><script>window.PELYO_ENV={nom:"LABO",version:"v0.23.0",detail:"v0.23.0+2c5f925"};</script><style>.envb{display:inline-flex;align-items:center;flex:none;margin-left:7px;padding:1px 5px;border-radius:6px;vertical-align:2px;background:#4F8BD4;color:#0B0B0C;border:1px solid #4F8BD4;font:600 8.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}b:has(>.envb-nom){display:flex!important;align-items:center;min-width:0}.envb-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} print{.envb{display:none}}</style></head>
+<body>
+
+<!-- Garde-fou : écran trop petit (moins de 1024 px de large) -->
+<div class="b-trop-petit" role="alert">
+  <img src="assets/logo-toque.png" alt="" width="56" height="56">
+  <h1>Écran trop étroit pour la version bureau</h1>
+  <p>Le logiciel Pelyo bureau a besoin d'au moins 1024 pixels de large. Agrandissez la fenêtre, ou ouvrez l'espace gérant sur téléphone ou tablette.</p>
+</div>
+
+<div class="b-coque" id="coque">
+
+  <!-- 1. Barre d'apps -->
+  <nav class="b-rail" aria-label="Apps">
+    <a class="b-rail__logo" href="#haut" aria-label="Pelyo, haut de la page"><img src="assets/logo-toque.png" alt="" width="36" height="36"></a>
+    <div class="b-rail__apps" id="rail-apps"></div>
+    <div class="b-rail__bas">
+      <button class="b-bouton b-bouton--discret b-bouton--icone" type="button" data-b-palette-ouvrir aria-label="Aide et commandes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8v.2"/></svg>
+      </button>
+      <span class="b-avatar" title="Inès Morel, gérante">IM</span>
+    </div>
+  </nav>
+
+  <!-- 2. Menu de l'app ouverte -->
+  <aside class="b-nav" aria-label="Sommaire du système d'interface">
+    <div class="b-nav__tete">
+      <span class="b-icone b-icone--32" style="--teinte:#6b4f2a" id="nav-icone"></span>
+      <div><p class="b-nav__titre">Système d'interface</p><span class="b-nav__sous">Pelyo bureau · étape C</span></div>
+    </div>
+    <div class="b-nav__corps" id="sommaire">
+      <p class="b-nav__groupe">Fondations</p>
+      <a class="b-nav__lien" href="#couleurs">Couleurs</a>
+      <a class="b-nav__lien" href="#typographie">Typographie</a>
+      <a class="b-nav__lien" href="#profondeur">Profondeur</a>
+      <a class="b-nav__lien" href="#mouvement">Mouvement</a>
+      <p class="b-nav__groupe">Identité</p>
+      <a class="b-nav__lien" href="#icones">Icônes d'apps</a>
+      <p class="b-nav__groupe">Composants</p>
+      <a class="b-nav__lien" href="#boutons">Boutons et états</a>
+      <a class="b-nav__lien" href="#champs">Champs et réglages</a>
+      <a class="b-nav__lien" href="#onglets">Onglets</a>
+      <a class="b-nav__lien" href="#tableau">Tableau triable</a>
+      <a class="b-nav__lien" href="#volets">Volets liste et détail</a>
+      <a class="b-nav__lien" href="#fenetre">Fenêtre déplaçable</a>
+      <a class="b-nav__lien" href="#menu">Menu contextuel</a>
+      <a class="b-nav__lien" href="#palette">Palette de commandes</a>
+      <a class="b-nav__lien" href="#retours">Toasts et confirmation</a>
+      <a class="b-nav__lien" href="#chargement">Chargement et état vide</a>
+    </div>
+  </aside>
+
+  <!-- 3. Barre du haut -->
+  <header class="b-haut">
+    <div class="b-fil"><span>Pelyo bureau</span><span class="b-fil__sep" aria-hidden="true">/</span><strong>Système d'interface</strong></div>
+    <button class="b-recherche" type="button" data-b-palette-ouvrir aria-label="Rechercher ou lancer une commande (Ctrl K)">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <span class="b-recherche__texte">Rechercher ou lancer une commande</span>
+      <span id="kbd-palette"></span>
+    </button>
+    <div class="b-haut__droite">
+      <span class="b-etat-synchro">Synchronisé il y a 8 s</span>
+      <button class="b-bouton b-bouton--discret b-bouton--icone" type="button" data-b-theme-bascule aria-pressed="false" aria-label="Passer en thème clair">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 4. Zone de travail -->
+  <main class="b-travail" id="travail" tabindex="-1">
+    <div class="b-travail__cadre" id="haut">
+
+      <div class="b-entete">
+        <div>
+          <h1 class="b-entete__titre">Le système d'interface de Pelyo bureau</h1>
+          <p class="b-entete__texte">Chaque pièce du logiciel de bureau, en situation : les jetons, les icônes des apps et les composants interactifs. Tout se manipule à la souris et au clavier. Essayez <span class="b-touches"><kbd class="b-kbd">Ctrl</kbd><kbd class="b-kbd">K</kbd></span>.</p>
+        </div>
+        <p class="b-entete__meta">Version <span id="version-ds">0.1.0</span><br>5 décembre 2026</p>
+      </div>
+
+      <!-- Couleurs -->
+      <section class="b-section" id="couleurs" aria-labelledby="t-couleurs">
+        <h2 class="b-section__titre" id="t-couleurs"><span class="b-section__num">01</span>Couleurs</h2>
+        <p class="b-section__texte">Fond noir chaud, surfaces brunes étagées. L'orange sert uniquement à l'action et au focus. Trois couleurs d'état, plus le rouge pour les retards, les allergies et les erreurs bloquantes. Les valeurs ci-dessous sont lues en direct dans le thème actif.</p>
+        <div class="b-nuancier" id="nuancier"></div>
+      </section>
+
+      <!-- Typographie -->
+      <section class="b-section" id="typographie" aria-labelledby="t-typo">
+        <h2 class="b-section__titre" id="t-typo"><span class="b-section__num">02</span>Typographie</h2>
+        <p class="b-section__texte">Inter partout, chiffres à largeur fixe pour les montants et les minuteurs. Six tailles, pas une de plus.</p>
+        <div class="b-carte">
+          <div class="b-echelle">
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">28 · titre de page</span><span style="font:650 28px/1.15 var(--b-police);letter-spacing:-.02em">Service du midi</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">20 · section</span><span style="font:650 20px/1.25 var(--b-police)">Commandes en cours</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">16 · titre de carte</span><span style="font:600 16px/1.3 var(--b-police)">Ticket n° 214 · Sur place</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">14 · texte</span><span>Rupture probable du pain burger vers 20 h si le rythme se maintient.</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">13 · tableau</span><span style="font-size:13px">Modifié par Inès à 11 h 42 · 3 bons en retard</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">12 · aide</span><span style="font-size:12px;color:var(--b-texte-doux)">Entre 5 et 60 minutes. Par défaut : 15 minutes.</span></div>
+            <div class="b-echelle__ligne"><span class="b-echelle__nom">chiffres fixes</span><span class="b-chiffres" style="font:600 20px/1 var(--b-police)">1 184,40 € · 12:45 · 08:07</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profondeur -->
+      <section class="b-section" id="profondeur" aria-labelledby="t-prof">
+        <h2 class="b-section__titre" id="t-prof"><span class="b-section__num">03</span>Profondeur</h2>
+        <p class="b-section__texte">Une seule lumière, venue du haut. Trois niveaux seulement : posé, levé, flottant. En sombre, le relief se lit par la surface plus claire et un anneau d'un pixel ; en clair, par des ombres brunes en couches.</p>
+        <div class="b-niveaux">
+          <div class="b-carte"><p class="b-carte__titre">Niveau 1 · posé</p><p class="b-carte__texte">Cartes, volets, tableaux. <code>--b-ombre-1</code></p></div>
+          <div class="b-carte b-carte--levee"><p class="b-carte__titre">Niveau 2 · levé</p><p class="b-carte__texte">Survol, glisser, infobulles. <code>--b-ombre-2</code></p></div>
+          <div class="b-carte b-carte--flottante"><p class="b-carte__titre">Niveau 3 · flottant</p><p class="b-carte__texte">Menus, palette, fenêtres, modales. <code>--b-ombre-3</code></p></div>
+        </div>
+      </section>
+
+      <!-- Mouvement -->
+      <section class="b-section" id="mouvement" aria-labelledby="t-mouv">
+        <h2 class="b-section__titre" id="t-mouv"><span class="b-section__num">04</span>Mouvement</h2>
+        <p class="b-section__texte">Court et utile : de 90 à 280 ms, sortie plus rapide que l'entrée, seulement <code>transform</code> et <code>opacity</code>. Rien n'est animé quand on enchaîne au clavier, et tout se coupe si le système demande moins d'animations.</p>
+        <div class="b-ligne-outils">
+          <button class="b-bouton b-bouton--action" type="button" id="rejouer">Rejouer les durées</button>
+          <label class="b-case"><input type="checkbox" id="mouvement-reduit"> Réduire les animations</label>
+        </div>
+        <div class="b-mouvement" id="pistes">
+          <div class="b-carte"><p class="b-carte__titre">90 ms · appui</p><p class="b-carte__texte">--b-dur-1</p><div class="b-mouvement__piste"><span class="b-mouvement__bille" style="transition:transform var(--b-dur-1) var(--b-ease-out)"></span></div></div>
+          <div class="b-carte"><p class="b-carte__titre">140 ms · survol</p><p class="b-carte__texte">--b-dur-2</p><div class="b-mouvement__piste"><span class="b-mouvement__bille" style="transition:transform var(--b-dur-2) var(--b-ease-out)"></span></div></div>
+          <div class="b-carte"><p class="b-carte__titre">200 ms · panneau</p><p class="b-carte__texte">--b-dur-3</p><div class="b-mouvement__piste"><span class="b-mouvement__bille" style="transition:transform var(--b-dur-3) var(--b-ease-entree)"></span></div></div>
+          <div class="b-carte"><p class="b-carte__titre">280 ms · vue</p><p class="b-carte__texte">--b-dur-4</p><div class="b-mouvement__piste"><span class="b-mouvement__bille" style="transition:transform var(--b-dur-4) var(--b-ease-ressort)"></span></div></div>
+        </div>
+      </section>
+
+      <!-- Icônes -->
+      <section class="b-section" id="icones" aria-labelledby="t-icones">
+        <h2 class="b-section__titre" id="t-icones"><span class="b-section__num">05</span>Icônes d'apps</h2>
+        <p class="b-section__texte">Un carré arrondi, une teinte de terre propre à chaque app, un pictogramme plein dessiné pour Pelyo. Le relief vient d'un seul style commun (<code>.b-icone</code>) : aucun effet n'est peint dans les dessins. Les teintes ne sont ni des couleurs d'action ni des couleurs d'état.</p>
+        <div class="b-lanceur" id="lanceur" role="list" aria-label="Apps Pelyo"></div>
+        <h3 class="b-sous-titre">Tailles et états</h3>
+        <div class="b-tailles" id="tailles"></div>
+      </section>
+
+      <!-- Boutons -->
+      <section class="b-section" id="boutons" aria-labelledby="t-boutons">
+        <h2 class="b-section__titre" id="t-boutons"><span class="b-section__num">06</span>Boutons et états</h2>
+        <p class="b-section__texte">Jamais de bouton plein. L'action principale a un contour et un texte orange, le reste un contour neutre. Une seule action orange par zone.</p>
+        <div class="b-carte">
+          <div class="b-ligne-outils">
+            <button class="b-bouton b-bouton--action" type="button" data-toast="Commande n° 215 envoyée en cuisine.">Envoyer en cuisine</button>
+            <button class="b-bouton" type="button" data-toast="Ticket imprimé sur la caisse 1.">Imprimer le ticket</button>
+            <button class="b-bouton b-bouton--discret" type="button" data-toast="Brouillon gardé.">Plus tard</button>
+            <button class="b-bouton" type="button" disabled>Rembourser</button>
+            <button class="b-bouton b-bouton--danger" type="button" id="btn-supprimer">Annuler la commande</button>
+            <span class="b-ligne-outils__fin">
+              <button class="b-bouton b-bouton--petit" type="button" data-toast="Filtre appliqué : livraison.">Livraison</button>
+              <button class="b-bouton b-bouton--petit b-bouton--action" type="button" data-b-palette-ouvrir>Commandes <kbd class="b-kbd" id="kbd-bouton">Ctrl</kbd></button>
+            </span>
+          </div>
+          <div class="b-ligne-outils" style="margin:0">
+            <span class="b-pastille b-pastille--preparer">À préparer</span>
+            <span class="b-pastille b-pastille--encours">En cours</span>
+            <span class="b-pastille b-pastille--prete">Prête</span>
+            <span class="b-pastille b-pastille--retard">En retard de 6 min</span>
+            <span class="b-consigne">→ Sans oignon, sauce à part</span>
+            <span class="b-allergie">⚠ Allergie arachide</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Champs -->
+      <section class="b-section" id="champs" aria-labelledby="t-champs">
+        <h2 class="b-section__titre" id="t-champs"><span class="b-section__num">07</span>Champs et réglages</h2>
+        <p class="b-section__texte">Un réglage = un libellé, une aide avec exemple, un contrôle à droite, la valeur par défaut et les bornes visibles. Effet immédiat, annulable.</p>
+        <div class="b-grille b-grille--2">
+          <div class="b-carte">
+            <div class="b-champ">
+              <label class="b-champ__libelle" for="ch-nom">Nom affiché sur les tickets</label>
+              <input class="b-saisie" id="ch-nom" value="Le Comptoir de Marius" aria-describedby="ch-nom-aide">
+              <span class="b-champ__aide" id="ch-nom-aide">Visible par vos clients. 40 caractères au plus.</span>
+            </div>
+            <div class="b-champ">
+              <label class="b-champ__libelle" for="ch-tel">Téléphone du restaurant</label>
+              <input class="b-saisie" id="ch-tel" value="04 91 55 2" aria-invalid="true" aria-describedby="ch-tel-err">
+              <span class="b-champ__erreur" id="ch-tel-err">Il manque des chiffres. Format attendu : 04 91 55 21 08</span>
+            </div>
+            <div class="b-champ" style="margin:0">
+              <label class="b-champ__libelle" for="ch-tva">Taux de TVA à emporter</label>
+              <select class="b-selection" id="ch-tva"><option>5,5 %</option><option selected>10 %</option><option>20 %</option></select>
+            </div>
+          </div>
+          <div class="b-carte">
+            <div class="b-reglage">
+              <div><p class="b-carte__titre">Son à chaque nouvelle commande</p><p class="b-carte__texte">Un tintement court en cuisine et à la caisse.</p></div>
+              <label class="b-interrupteur"><input type="checkbox" role="switch" checked id="rg-son" aria-label="Son à chaque nouvelle commande"><span class="b-interrupteur__piste"></span></label>
+            </div>
+            <div class="b-reglage">
+              <div><p class="b-carte__titre">Mettre Uber Eats en pause pendant le rush</p><p class="b-carte__texte">Reprise automatique après 20 minutes.</p></div>
+              <label class="b-interrupteur"><input type="checkbox" role="switch" id="rg-pause" aria-label="Mettre Uber Eats en pause pendant le rush"><span class="b-interrupteur__piste"></span></label>
+            </div>
+            <div class="b-reglage">
+              <div><p class="b-carte__titre">Densité des tableaux</p><p class="b-carte__texte">Compacte pour voir plus de lignes pendant le service.</p></div>
+              <div class="b-segments" role="group" aria-label="Densité des tableaux" id="densite">
+                <button type="button" aria-pressed="false" data-densite="compacte">Compacte</button>
+                <button type="button" aria-pressed="true" data-densite="confortable">Confortable</button>
+              </div>
+            </div>
+            <div class="b-reglage">
+              <div><p class="b-carte__titre">Délai annoncé à emporter</p><p class="b-carte__texte">Entre 5 et 60 minutes. Par défaut : 15 minutes.</p></div>
+              <input class="b-saisie b-chiffres" style="width:84px;text-align:right" type="number" min="5" max="60" value="15" aria-label="Délai annoncé à emporter, en minutes" id="rg-delai">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Onglets -->
+      <section class="b-section" id="onglets" aria-labelledby="t-onglets">
+        <h2 class="b-section__titre" id="t-onglets"><span class="b-section__num">08</span>Onglets</h2>
+        <p class="b-section__texte">Flèches gauche et droite pour changer d'onglet, Début et Fin pour aller aux extrémités. Le trait orange suit l'onglet actif.</p>
+        <div class="b-carte">
+          <div class="b-onglets" role="tablist" aria-label="Canaux de commande" data-b-onglets>
+            <button class="b-onglet" role="tab" id="og-1" aria-controls="op-1" aria-selected="true" type="button">Tous<span class="b-onglet__compte">24</span></button>
+            <button class="b-onglet" role="tab" id="og-2" aria-controls="op-2" aria-selected="false" type="button">Sur place<span class="b-onglet__compte">9</span></button>
+            <button class="b-onglet" role="tab" id="og-3" aria-controls="op-3" aria-selected="false" type="button">À emporter<span class="b-onglet__compte">8</span></button>
+            <button class="b-onglet" role="tab" id="og-4" aria-controls="op-4" aria-selected="false" type="button">Livraison<span class="b-onglet__compte">7</span></button>
+          </div>
+          <div class="b-panneau-onglet" role="tabpanel" id="op-1" aria-labelledby="og-1" tabindex="0"><p class="b-carte__texte">24 commandes depuis 11 h 30 · panier moyen 14,80 € · 3 en retard.</p></div>
+          <div class="b-panneau-onglet" role="tabpanel" id="op-2" aria-labelledby="og-2" tabindex="0" hidden><p class="b-carte__texte">9 commandes sur place · 6 tables occupées sur 14.</p></div>
+          <div class="b-panneau-onglet" role="tabpanel" id="op-3" aria-labelledby="og-3" tabindex="0" hidden><p class="b-carte__texte">8 commandes à emporter · délai annoncé 15 min, délai réel 13 min.</p></div>
+          <div class="b-panneau-onglet" role="tabpanel" id="op-4" aria-labelledby="og-4" tabindex="0" hidden><p class="b-carte__texte">7 livraisons · 2 livreurs en tournée · Deliveroo en pause jusqu'à 12 h 50.</p></div>
+        </div>
+      </section>
+
+      <!-- Tableau -->
+      <section class="b-section" id="tableau" aria-labelledby="t-tableau">
+        <h2 class="b-section__titre" id="t-tableau"><span class="b-section__num">09</span>Tableau triable</h2>
+        <p class="b-section__texte">Lignes de 40 px (34 px en densité compacte), en-tête collant, tri par colonne, sélection à la souris ou aux flèches, clic droit (ou Maj+F10) pour les actions de la ligne.</p>
+        <div class="b-tableau-cadre">
+          <table class="b-tableau" data-b-tableau id="table-commandes" aria-label="Commandes du service du midi">
+            <thead><tr>
+              <th data-type="nombre">N°</th><th>Client</th><th>Canal</th><th data-type="heure">Heure promise</th><th class="b-num" data-type="montant">Montant</th><th>État</th>
+            </tr></thead>
+            <tbody id="corps-commandes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Volets -->
+      <section class="b-section" id="volets" aria-labelledby="t-volets">
+        <h2 class="b-section__titre" id="t-volets"><span class="b-section__num">10</span>Volets liste et détail</h2>
+        <p class="b-section__texte">La liste et le détail restent visibles ensemble. Tirez le séparateur, ou mettez-le en focus et utilisez les flèches (Maj pour aller plus vite, Entrée pour revenir à la largeur par défaut). La largeur est mémorisée.</p>
+        <div class="b-volets" data-b-volets data-b-cle="systeme" data-b-defaut="340" data-b-min="240" id="volets-demo">
+          <div class="b-volet">
+            <div class="b-volet__tete">Livraisons en cours<span class="b-texte-doux" style="margin-left:auto;font-weight:400">5</span></div>
+            <ul class="b-liste" role="listbox" aria-label="Livraisons en cours" id="liste-livraisons"></ul>
+          </div>
+          <div class="b-separateur" aria-label="Redimensionner la liste des livraisons"></div>
+          <div class="b-volet" aria-live="polite"><div class="b-volet__corps" id="detail-livraison"></div></div>
+        </div>
+      </section>
+
+      <!-- Fenêtre -->
+      <section class="b-section" id="fenetre" aria-labelledby="t-fenetre">
+        <h2 class="b-section__titre" id="t-fenetre"><span class="b-section__num">11</span>Fenêtre déplaçable</h2>
+        <p class="b-section__texte">Un panneau qu'on garde sous la main pendant qu'on travaille ailleurs. Saisissez la barre de titre, ou mettez-la en focus et déplacez-la aux flèches. Elle ne sort jamais de sa zone.</p>
+        <div class="b-ligne-outils"><button class="b-bouton" type="button" id="ouvrir-fenetre">Ouvrir le ticket n° 214</button></div>
+        <div class="b-zone-fenetre" id="zone-fenetre">
+          <div class="b-fenetre" role="dialog" aria-labelledby="fen-titre" data-b-deplacable id="fenetre-ticket">
+            <div class="b-fenetre__barre" data-b-poignee>
+              <p class="b-fenetre__titre" id="fen-titre">Ticket n° 214</p>
+              <button class="b-bouton b-bouton--petit b-bouton--discret b-bouton--icone" type="button" aria-label="Fermer la fenêtre" id="fermer-fenetre">×</button>
+            </div>
+            <div class="b-fenetre__corps">
+              <div class="b-ticket">
+                <div class="b-ticket__ligne"><span class="b-ticket__num">214</span><span class="b-pastille b-pastille--encours">En cours</span></div>
+                <div class="b-ticket__ligne"><span>2 × Tacos XL poulet</span><span class="b-chiffres">19,80 €</span></div>
+                <div class="b-ticket__ligne"><span>1 × Frites maison</span><span class="b-chiffres">3,50 €</span></div>
+                <div class="b-ticket__ligne"><span class="b-consigne">→ Sauce algérienne à part</span></div>
+                <div class="b-ticket__ligne" style="margin-top:6px;font-weight:600"><span>Total</span><span class="b-chiffres">23,30 €</span></div>
+              </div>
+            </div>
+          </div>
+          <span class="b-zone-fenetre__aide">Zone de travail : la fenêtre reste dans ce cadre.</span>
+        </div>
+      </section>
+
+      <!-- Menu contextuel -->
+      <section class="b-section" id="menu" aria-labelledby="t-menu">
+        <h2 class="b-section__titre" id="t-menu"><span class="b-section__num">12</span>Menu contextuel</h2>
+        <p class="b-section__texte">Clic droit, ou Maj+F10 au clavier. Flèches pour se déplacer, première lettre pour sauter, Échap pour fermer. Le menu ne déborde jamais de l'écran.</p>
+        <div class="b-zone-clic" tabindex="0" id="zone-clic" aria-label="Zone de démonstration du menu contextuel. Maj+F10 pour ouvrir le menu.">Clic droit ici sur la commande n° 218<br>(ou Maj+F10 quand la zone a le focus)</div>
+      </section>
+
+      <!-- Palette -->
+      <section class="b-section" id="palette" aria-labelledby="t-palette">
+        <h2 class="b-section__titre" id="t-palette"><span class="b-section__num">13</span>Palette de commandes</h2>
+        <p class="b-section__texte">Ctrl+K (⌘K sur Mac) depuis n'importe où : apps, actions, réglages. Elle tolère les fautes de frappe (« comande », « stok », « teme sombre ») et affiche les raccourcis à droite.</p>
+        <div class="b-ligne-outils">
+          <button class="b-bouton b-bouton--action" type="button" data-b-palette-ouvrir>Ouvrir la palette</button>
+          <button class="b-bouton" type="button" id="palette-faute">Essayer avec « livraizon »</button>
+        </div>
+      </section>
+
+      <!-- Retours -->
+      <section class="b-section" id="retours" aria-labelledby="t-retours">
+        <h2 class="b-section__titre" id="t-retours"><span class="b-section__num">14</span>Toasts et confirmation</h2>
+        <p class="b-section__texte">Un retour discret en bas à droite, annulable pendant 5 secondes. Les actions qui détruisent demandent confirmation, avec le choix sûr en focus par défaut.</p>
+        <div class="b-ligne-outils">
+          <button class="b-bouton" type="button" id="toast-succes">Marquer la commande prête</button>
+          <button class="b-bouton" type="button" id="toast-annuler">Retirer le burger de la carte</button>
+          <button class="b-bouton" type="button" id="toast-alerte">Simuler une coupure réseau</button>
+          <button class="b-bouton b-bouton--danger" type="button" id="btn-confirmer">Supprimer le client</button>
+          <button class="b-bouton b-bouton--discret" type="button" id="btn-erreur">Provoquer une erreur</button>
+        </div>
+      </section>
+
+      <!-- Chargement -->
+      <section class="b-section" id="chargement" aria-labelledby="t-chargement">
+        <h2 class="b-section__titre" id="t-chargement"><span class="b-section__num">15</span>Chargement et état vide</h2>
+        <p class="b-section__texte">Rien n'apparaît avant 300 ms ; au-delà, un squelette à la forme exacte du contenu, gardé au moins 400 ms pour éviter le clignotement. Un état vide dit pourquoi c'est vide et propose un chemin.</p>
+        <div class="b-grille b-grille--2">
+          <div class="b-carte b-carte--plate">
+            <div class="b-volet__tete">Stock à surveiller<button class="b-bouton b-bouton--petit" type="button" id="recharger" style="margin-left:auto">Recharger</button></div>
+            <div id="zone-stock" style="min-height:240px"></div>
+          </div>
+          <div class="b-carte b-carte--plate">
+            <div class="b-volet__tete">
+              <div class="b-segments" role="group" aria-label="Exemple d'état vide" id="choix-vide">
+                <button type="button" aria-pressed="true" data-vide="premier">Premier usage</button>
+                <button type="button" aria-pressed="false" data-vide="recherche">Recherche</button>
+                <button type="button" aria-pressed="false" data-vide="servi">Tout est servi</button>
+              </div>
+            </div>
+            <div id="zone-vide" style="min-height:240px"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script src="src/bureau.js?v=0.23.0-2c5f925"></script>
+<script>
+/* Page de démonstration : données plausibles et branchement des composants. ES5. */
+(function () {
+  "use strict";
+  var B = window.PelyoBureau;
+  if (!B || !B.init) { return; }
+  var doc = document;
+  function $(id) { return doc.getElementById(id); }
+  function el(b, c, t) { var n = doc.createElement(b); if (c) { n.className = c; } if (t != null) { n.textContent = t; } return n; }
+
+  /* --- Pictogrammes des apps (dessinés pour Pelyo, pleins, 24 x 24) --- */
+  var APPS = [
+    { id: "accueil", nom: "Accueil", teinte: "#7a5634", etat: "Noyau", d: "M12 2.6 2.8 10.2a1 1 0 0 0 .6 1.8H5v7.5A1.5 1.5 0 0 0 6.5 21H10v-5.2a2 2 0 0 1 4 0V21h3.5a1.5 1.5 0 0 0 1.5-1.5V12h1.6a1 1 0 0 0 .6-1.8L18 7.6V4h-2.6v1.4z" },
+    { id: "commandes", nom: "Commandes", teinte: "#9b3b2a", etat: "Noyau", badge: 4, d: "M6 2h12a1.5 1.5 0 0 1 1.5 1.5V21l-2.4-1.5L14.6 21 12 19.5 9.4 21l-2.5-1.5L4.5 21V3.5A1.5 1.5 0 0 1 6 2zm2 5v1.8h8V7zm0 4v1.8h8V11zm0 4v1.8h5V15z" },
+    { id: "cuisine", nom: "Cuisine", teinte: "#8a5513", etat: "Noyau", d: "M7 17.2h10V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1zM6.6 15.8C4.4 15.2 3 13.5 3 11.4 3 9 4.9 7.1 7.3 7 7.9 4.6 9.8 3 12 3s4.1 1.6 4.7 4c2.4.1 4.3 2 4.3 4.4 0 2.1-1.4 3.8-3.6 4.4z" },
+    { id: "clients", nom: "Clients", teinte: "#874060", etat: "Noyau", d: "M9 4.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6zM2 20c0-3.7 3.1-6.3 7-6.3s7 2.6 7 6.3v1H2zM16.4 5.6a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm1 8.3c2.7.3 4.6 2.4 4.6 5.3V21h-4.2v-1c0-2.4-.9-4.5-2.5-5.9.7-.2 1.4-.2 2.1-.2z" },
+    { id: "livraison", nom: "Livraison", teinte: "#2f7556", etat: "Installée", badge: 2, d: "M3 5.5h7.5a1 1 0 0 1 1 1V11H2V6.5a1 1 0 0 1 1-1zM13.6 5H17l1 2.6h-2.3l2.5 6.6A3.2 3.2 0 1 1 15 17.6H9.2a3.2 3.2 0 1 1-6.3-.9V12.3h10.8zM6 16.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm12.1 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" },
+    { id: "stock", nom: "Stock", teinte: "#56663a", etat: "Installée", d: "M8.5 2.5h7a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zm1.8 2.2v1.6h3.4V4.7zM3 12.5h7.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1zm1.9 2v1.6h3.7v-1.6zm8.6-2H21a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1h-7.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1zm1.9 2v1.6h3.7v-1.6z" },
+    { id: "equipe", nom: "Équipe", teinte: "#3d5c76", etat: "Installée", d: "M7 2h2v2.5h6V2h2v2.5h2.5A1.5 1.5 0 0 1 21 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5V6a1.5 1.5 0 0 1 1.5-1.5H7zM5.5 9.5v2.6h3v-2.6zm5 0v2.6h3v-2.6zm5 0v2.6h3v-2.6zm-10 4.6v2.6h3v-2.6zm5 0v2.6h3v-2.6z" },
+    { id: "finance", nom: "Finance", teinte: "#4b5560", etat: "Noyau", d: "M4 6.5C4 4.8 7.6 3.5 12 3.5s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 3.4c1.5 1.3 4.6 2.1 8 2.1s6.5-.8 8-2.1v1.6c0 1.7-3.6 3-8 3s-8-1.3-8-3zm0 4.6c1.5 1.3 4.6 2.1 8 2.1s6.5-.8 8-2.1v1.6c0 1.7-3.6 3-8 3s-8-1.3-8-3zm0 4c1.5 1.1 4.6 1.8 8 1.8s6.5-.7 8-1.8v.5c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5z" },
+    { id: "telephone", nom: "Téléphone IA", teinte: "#1f6b73", etat: "En essai", d: "M6.1 3.2 8.6 2.6a1.3 1.3 0 0 1 1.5.8l1.2 3a1.3 1.3 0 0 1-.4 1.5L9.4 9c.9 2 2.5 3.6 4.5 4.5l1.1-1.5a1.3 1.3 0 0 1 1.5-.4l3 1.2a1.3 1.3 0 0 1 .8 1.5l-.6 2.5a1.6 1.6 0 0 1-1.6 1.2C10 18 4 12 4 4.8a1.6 1.6 0 0 1 1.2-1.6zM18 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" },
+    { id: "bibliotheque", nom: "Bibliothèque", teinte: "#6b4f2a", etat: "Noyau", d: "M4 3.5h3.5a1 1 0 0 1 1 1V19H3V4.5a1 1 0 0 1 1-1zm6 2h3.5a1 1 0 0 1 1 1V19H9V6.5a1 1 0 0 1 1-1zm5.3 2.1 2.9-.8a1 1 0 0 1 1.2.7l3 11.2-4.4 1.2-3.4-11.1a1 1 0 0 1 .7-1.2zM2 20h20v1.8H2z" },
+    { id: "reglages", nom: "Réglages", teinte: "#57524c", etat: "Noyau", d: "M3 5h3.3a3 3 0 0 1 5.4 0H21v2.2h-9.3a3 3 0 0 1-5.4 0H3zm6 1.1m-1.2 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0zM3 10.9h9.3a3 3 0 0 1 5.4 0H21v2.2h-3.3a3 3 0 0 1-5.4 0H3zm12 1.1m-1.2 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0zM3 16.8h1.3a3 3 0 0 1 5.4 0H21V19H9.7a3 3 0 0 1-5.4 0H3zm4 1.1m-1.2 0a1.2 1.2 0 1 0 2.4 0 1.2 1.2 0 1 0-2.4 0z" }
+  ];
+  function svgApp(a) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + a.d + '"/></svg>';
+  }
+  function icone(a, taille, badge) {
+    var s = el("span", "b-icone" + (taille ? " b-icone--" + taille : ""));
+    s.style.setProperty("--teinte", a.teinte);
+    s.innerHTML = svgApp(a);
+    if (badge) { var b = el("span", "b-icone__badge", String(badge)); b.setAttribute("aria-hidden", "true"); s.appendChild(b); }
+    return s;
+  }
+
+  /* Rail d'apps */
+  APPS.forEach(function (a, i) {
+    var b = el("button", "b-rail__app");
+    b.type = "button";
+    b.setAttribute("data-b-nom", a.nom);
+    b.setAttribute("aria-label", a.nom + (a.badge ? ", " + a.badge + " en attente" : ""));
+    if (a.id === "bibliotheque") { b.setAttribute("aria-current", "page"); }
+    b.appendChild(icone(a, 32, a.badge));
+    b.addEventListener("click", function () { B.toast("App " + a.nom + " : elle s'ouvrira ici dans le logiciel de bureau.", { type: "info" }); });
+    $("rail-apps").appendChild(b);
+  });
+  $("nav-icone").innerHTML = svgApp(APPS[9]);
+
+  /* Lanceur */
+  APPS.forEach(function (a) {
+    var b = el("button", "b-lanceur__app");
+    b.type = "button";
+    b.setAttribute("role", "listitem");
+    b.setAttribute("aria-label", a.nom + ", " + a.etat.toLowerCase());
+    b.appendChild(icone(a, null, a.badge));
+    b.appendChild(el("span", "b-lanceur__nom", a.nom));
+    b.appendChild(el("span", "b-lanceur__etat", a.etat));
+    b.addEventListener("click", function () { B.toast(a.nom + " · " + a.etat + ".", { type: "info" }); });
+    $("lanceur").appendChild(b);
+  });
+  /* Tailles et états */
+  [[null, "56 · lanceur"], ["40", "40 · en-tête"], ["32", "32 · rail"], ["28", "28 · liste"], ["20", "20 · palette"]].forEach(function (t) {
+    var f = el("figure"); f.appendChild(icone(APPS[1], t[0])); f.appendChild(el("figcaption", null, t[1])); $("tailles").appendChild(f);
+  });
+  (function () {
+    var f = el("figure"); f.appendChild(icone(APPS[4], null, 2)); f.appendChild(el("figcaption", null, "avec compteur")); $("tailles").appendChild(f);
+    var g = el("figure"); var i = icone(APPS[8]); i.setAttribute("aria-disabled", "true"); g.appendChild(i); g.appendChild(el("figcaption", null, "non installée")); $("tailles").appendChild(g);
+    var h = el("figure"); var j = icone(APPS[5]); j.className += " b-icone--anime"; h.appendChild(j); h.appendChild(el("figcaption", null, "survolez-moi")); $("tailles").appendChild(h);
+  }());
+
+  /* --- Nuancier lu dans le thème actif --- */
+  var NUANCES = [
+    ["--b-fond", "Fond"], ["--b-surface-1", "Surface posée"], ["--b-surface-2", "Surface levée"], ["--b-surface-3", "Surface flottante"],
+    ["--b-texte", "Texte"], ["--b-texte-doux", "Texte doux"], ["--b-action", "Action"], ["--b-action-texte", "Texte d'action"],
+    ["--b-etat-preparer", "À préparer"], ["--b-etat-encours", "En cours"], ["--b-etat-prete", "Prête"], ["--b-etat-alerte", "Retard, allergie"]
+  ];
+  function nuancier() {
+    var z = $("nuancier"), st = getComputedStyle(doc.documentElement);
+    z.innerHTML = "";
+    NUANCES.forEach(function (n) {
+      var v = st.getPropertyValue(n[0]).replace(/^\s+|\s+$/g, "");
+      var c = el("div", "b-nuance");
+      var p = el("div", "b-nuance__pastille"); p.style.background = "var(" + n[0] + ")";
+      c.appendChild(p); c.appendChild(el("span", "b-nuance__nom", n[1])); c.appendChild(el("span", "b-nuance__val", n[0] + " · " + v));
+      z.appendChild(c);
+    });
+  }
+  nuancier();
+  window.addEventListener("b:theme", nuancier);
+
+  /* --- Mouvement --- */
+  $("rejouer").addEventListener("click", function () {
+    var p = $("pistes");
+    var piste = p.querySelector(".b-mouvement__piste");
+    p.style.setProperty("--b-course", (piste.clientWidth - 40) + "px");
+    if (p.className.indexOf("b-joue") >= 0) { p.className = p.className.replace(/\s*b-joue/, ""); } else { p.className += " b-joue"; }
+  });
+  $("mouvement-reduit").checked = doc.documentElement.getAttribute("data-b-mouvement") === "reduit";
+  $("mouvement-reduit").addEventListener("change", function () {
+    var oui = this.checked;
+    if (oui) { doc.documentElement.setAttribute("data-b-mouvement", "reduit"); } else { doc.documentElement.removeAttribute("data-b-mouvement"); }
+    try { localStorage.setItem("pelyo.bureau.mouvement", oui ? "reduit" : "complet"); } catch (e) { /* ignoré */ }
+    B.toast(oui ? "Animations réduites." : "Animations complètes.", { type: "succes", action: { libelle: "Annuler", fn: function () { $("mouvement-reduit").click(); } } });
+  });
+
+  /* --- Boutons et toasts --- */
+  Array.prototype.forEach.call(doc.querySelectorAll("[data-toast]"), function (b) {
+    b.addEventListener("click", function () { B.toast(b.getAttribute("data-toast"), { type: "succes" }); });
+  });
+  $("btn-supprimer").addEventListener("click", function () {
+    B.confirmer({ titre: "Annuler la commande n° 215 ?", texte: "Le client sera prévenu par SMS et la cuisine verra le bon barré. Vous pourrez la recréer depuis l'historique.", confirmer: "Annuler la commande", annuler: "Garder", danger: true,
+      surOui: function () { B.toast("Commande n° 215 annulée.", { type: "alerte", action: { libelle: "Rétablir", fn: function () { B.toast("Commande n° 215 rétablie.", { type: "succes" }); } } }); } });
+  });
+  $("toast-succes").addEventListener("click", function () { B.toast("Commande n° 211 prête. Le client est prévenu.", { type: "succes" }); });
+  $("toast-annuler").addEventListener("click", function () { B.toast("Burger du chef retiré de la carte.", { type: "neutre", action: { libelle: "Annuler", fn: function () { B.toast("Burger du chef remis à la carte.", { type: "succes" }); } } }); });
+  $("toast-alerte").addEventListener("click", function () { B.toast("Connexion perdue. Les commandes sont gardées sur cet appareil et partiront au retour du réseau.", { type: "alerte", duree: 8000 }); });
+  $("btn-confirmer").addEventListener("click", function () {
+    B.confirmer({ titre: "Supprimer la fiche de Karim B. ?", texte: "Son historique de 23 commandes et ses points de fidélité seront effacés. Cette action ne peut pas être annulée.", confirmer: "Supprimer", danger: true,
+      surOui: function () { B.toast("Fiche client supprimée.", { type: "neutre" }); } });
+  });
+  $("btn-erreur").addEventListener("click", function () { setTimeout(function () { throw new Error("Erreur volontaire de démonstration"); }, 0); });
+
+  /* --- Densité --- */
+  Array.prototype.forEach.call($("densite").querySelectorAll("button"), function (b) {
+    b.setAttribute("aria-pressed", b.getAttribute("data-densite") === doc.documentElement.getAttribute("data-b-densite") ? "true" : "false");
+    b.addEventListener("click", function () {
+      doc.documentElement.setAttribute("data-b-densite", b.getAttribute("data-densite"));
+      Array.prototype.forEach.call($("densite").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+  $("rg-delai").addEventListener("change", function () {
+    var v = parseInt(this.value, 10);
+    var borne = Math.max(5, Math.min(60, isNaN(v) ? 15 : v));
+    if (borne !== v) { this.value = borne; B.toast("Le délai doit être entre 5 et 60 minutes : " + borne + " min retenues.", { type: "info" }); }
+    else { B.toast("Délai annoncé : " + v + " min.", { type: "succes", action: { libelle: "Annuler", fn: function () { $("rg-delai").value = 15; } } }); }
+  });
+  $("rg-pause").addEventListener("change", function () { B.toast(this.checked ? "Uber Eats en pause pendant 20 minutes." : "Uber Eats reprend les commandes.", { type: this.checked ? "info" : "succes" }); });
+
+  /* --- Tableau --- */
+  var COMMANDES = [
+    [214, "Inès M.", "Sur place", "12:40", "23,30", "encours"],
+    [215, "Karim B.", "Livraison", "12:55", "31,90", "preparer"],
+    [208, "Table 6", "Sur place", "12:20", "48,60", "retard"],
+    [211, "Sofia L.", "À emporter", "12:35", "12,40", "prete"],
+    [216, "Deliveroo #4471", "Livraison", "13:05", "27,00", "preparer"],
+    [209, "Thomas G.", "À emporter", "12:25", "9,50", "prete"],
+    [212, "Uber Eats #9920", "Livraison", "12:45", "36,20", "encours"],
+    [213, "Table 2", "Sur place", "12:40", "18,70", "encours"],
+    [217, "Appel IA · Nadia", "À emporter", "13:00", "21,80", "preparer"],
+    [210, "Table 11", "Sur place", "12:30", "64,10", "prete"],
+    [218, "Mehdi R.", "Livraison", "13:10", "15,90", "preparer"],
+    [207, "Lucas P.", "À emporter", "12:15", "11,00", "prete"]
+  ];
+  var ETATS = { preparer: "À préparer", encours: "En cours", prete: "Prête", retard: "En retard" };
+  var corps = $("corps-commandes");
+  COMMANDES.forEach(function (c) {
+    var tr = el("tr");
+    tr.setAttribute("data-num", String(c[0]));
+    tr.appendChild(el("td", "b-chiffres", String(c[0])));
+    tr.appendChild(el("td", null, c[1]));
+    tr.appendChild(el("td", "b-texte-doux", c[2]));
+    tr.appendChild(el("td", "b-chiffres", c[3].replace(":", " h ")));
+    tr.appendChild(el("td", "b-num", c[4] + " €"));
+    var td = el("td"); var p = el("span", "b-pastille b-pastille--" + c[5], ETATS[c[5]]); td.setAttribute("data-valeur", c[5]); td.appendChild(p); tr.appendChild(td);
+    corps.appendChild(tr);
+  });
+  B.menuContextuel(corps, function (e, ligne) {
+    var n = ligne.getAttribute("data-num");
+    return [
+      { libelle: "Ouvrir la commande n° " + n, raccourci: "Entree", action: function () { B.toast("Commande n° " + n + " ouverte.", { type: "info" }); } },
+      { libelle: "Marquer prête", action: function () { var c = ligne.cells[5]; c.innerHTML = ""; c.setAttribute("data-valeur", "prete"); c.appendChild(el("span", "b-pastille b-pastille--prete", "Prête")); ligne.className = "b-flash"; B.toast("Commande n° " + n + " prête.", { type: "succes" }); } },
+      { libelle: "Imprimer le ticket", raccourci: "Ctrl+P", action: function () { B.toast("Ticket n° " + n + " imprimé.", { type: "succes" }); } },
+      { libelle: "Copier le numéro", action: function () { B.toast("Numéro " + n + " copié.", { type: "neutre" }); } },
+      { separateur: true },
+      { libelle: "Rembourser", desactive: true },
+      { libelle: "Annuler la commande", danger: true, action: function () { B.confirmer({ titre: "Annuler la commande n° " + n + " ?", texte: "La cuisine verra le bon barré.", confirmer: "Annuler la commande", annuler: "Garder", danger: true, surOui: function () { B.toast("Commande n° " + n + " annulée.", { type: "alerte" }); } }); } }
+    ];
+  }, "tr");
+
+  /* --- Volets liste + détail --- */
+  var LIVRAISONS = [
+    { n: 215, client: "Karim B.", adresse: "14 rue Sainte, 13001", livreur: "Yanis", eta: "12 h 55", reste: "8 min", etat: "encours", lignes: [["1 × Menu Tacos XL", "13,90 €"], ["2 × Frites maison", "7,00 €"], ["1 × Tiramisu", "4,50 €"], ["Frais de livraison", "2,50 €"]], total: "31,90 €", consigne: "Interphone en panne, appeler en arrivant" },
+    { n: 212, client: "Uber Eats #9920", adresse: "3 bd Longchamp, 13001", livreur: "Livreur Uber", eta: "12 h 45", reste: "2 min", etat: "encours", lignes: [["2 × Burger du chef", "25,80 €"], ["1 × Salade César", "10,40 €"]], total: "36,20 €" },
+    { n: 216, client: "Deliveroo #4471", adresse: "27 cours Julien, 13006", livreur: "en attente", eta: "13 h 05", reste: "18 min", etat: "preparer", lignes: [["3 × Pizza margherita", "27,00 €"]], total: "27,00 €", allergie: "Allergie arachide" },
+    { n: 218, client: "Mehdi R.", adresse: "8 rue d'Aubagne, 13001", livreur: "Sami", eta: "13 h 10", reste: "23 min", etat: "preparer", lignes: [["1 × Kebab assiette", "12,40 €"], ["1 × Boisson", "3,50 €"]], total: "15,90 €" },
+    { n: 206, client: "Claire D.", adresse: "51 rue Paradis, 13006", livreur: "Yanis", eta: "12 h 10", reste: "livrée", etat: "prete", lignes: [["2 × Menu Burger", "26,00 €"]], total: "26,00 €" }
+  ];
+  var liste = $("liste-livraisons");
+  function detail(l) {
+    var z = $("detail-livraison");
+    z.innerHTML = "";
+    var bloc = el("div", "b-detail__entree");
+    var t = el("p", "b-detail__grand", "N° " + l.n); bloc.appendChild(t);
+    var s = el("p", "b-carte__texte", l.client + " · " + l.adresse); bloc.appendChild(s);
+    var ligneEtat = el("div", "b-ligne-outils"); ligneEtat.style.margin = "12px 0 0";
+    ligneEtat.appendChild(el("span", "b-pastille b-pastille--" + l.etat, ETATS[l.etat]));
+    ligneEtat.appendChild(el("span", "b-texte-doux", "Livreur : " + l.livreur + " · promis à " + l.eta + " · " + l.reste));
+    bloc.appendChild(ligneEtat);
+    if (l.consigne) { var c = el("p", "b-consigne", "→ " + l.consigne); c.style.margin = "12px 0 0"; bloc.appendChild(c); }
+    if (l.allergie) { var a = el("p", "b-allergie", "⚠ " + l.allergie); a.style.margin = "12px 0 0"; bloc.appendChild(a); }
+    var ul = el("ul", "b-detail__lignes");
+    l.lignes.forEach(function (x) { var li = el("li"); li.appendChild(el("span", null, x[0])); li.appendChild(el("span", null, x[1])); ul.appendChild(li); });
+    var tot = el("li"); tot.style.fontWeight = "600"; tot.appendChild(el("span", null, "Total")); tot.appendChild(el("span", null, l.total)); ul.appendChild(tot);
+    bloc.appendChild(ul);
+    var act = el("div", "b-ligne-outils"); act.style.margin = "16px 0 0";
+    var b1 = el("button", "b-bouton b-bouton--action", "Prévenir le client"); b1.type = "button";
+    b1.addEventListener("click", function () { B.toast("SMS envoyé à " + l.client + " : arrivée vers " + l.eta + ".", { type: "succes" }); });
+    var b2 = el("button", "b-bouton", "Changer de livreur"); b2.type = "button";
+    b2.addEventListener("click", function () { B.toast("Choix du livreur : disponible dans l'app Livraison.", { type: "info" }); });
+    act.appendChild(b1); act.appendChild(b2); bloc.appendChild(act);
+    z.appendChild(bloc);
+  }
+  function choisirLivraison(li, focus) {
+    Array.prototype.forEach.call(liste.children, function (x) { x.setAttribute("aria-selected", x === li ? "true" : "false"); x.tabIndex = x === li ? 0 : -1; });
+    detail(LIVRAISONS[parseInt(li.getAttribute("data-i"), 10)]);
+    if (focus) { li.focus(); }
+  }
+  LIVRAISONS.forEach(function (l, i) {
+    var li = el("li", "b-liste__ligne");
+    li.setAttribute("role", "option"); li.setAttribute("data-i", String(i)); li.tabIndex = -1;
+    li.appendChild(el("span", "b-liste__num", String(l.n)));
+    var mid = el("span"); mid.appendChild(el("span", "b-liste__titre", l.client)); mid.appendChild(el("span", "b-liste__sous", l.adresse + " · " + l.livreur)); li.appendChild(mid);
+    li.appendChild(el("span", "b-pastille b-pastille--" + l.etat, l.reste));
+    li.addEventListener("click", function () { choisirLivraison(li, true); });
+    li.addEventListener("keydown", function (e) {
+      var k = liste.children, j = Array.prototype.indexOf.call(k, li);
+      if (e.key === "ArrowDown" && j < k.length - 1) { e.preventDefault(); choisirLivraison(k[j + 1], true); }
+      else if (e.key === "ArrowUp" && j > 0) { e.preventDefault(); choisirLivraison(k[j - 1], true); }
+    });
+    liste.appendChild(li);
+  });
+  choisirLivraison(liste.children[0], false);
+
+  /* --- Fenêtre --- */
+  $("fermer-fenetre").addEventListener("click", function () { $("fenetre-ticket").hidden = true; $("ouvrir-fenetre").focus(); });
+  $("ouvrir-fenetre").addEventListener("click", function () { var f = $("fenetre-ticket"); f.hidden = false; f.querySelector("[data-b-poignee]").focus(); });
+
+  /* --- Menu contextuel de démonstration --- */
+  B.menuContextuel($("zone-clic"), function () {
+    return [
+      { libelle: "Ouvrir la commande n° 218", raccourci: "Entree", action: function () { B.toast("Commande n° 218 ouverte.", { type: "info" }); } },
+      { libelle: "Dupliquer", raccourci: "Ctrl+D", action: function () { B.toast("Commande n° 219 créée à partir de la n° 218.", { type: "succes" }); } },
+      { libelle: "Imprimer le ticket", raccourci: "Ctrl+P", action: function () { B.toast("Ticket imprimé.", { type: "succes" }); } },
+      { libelle: "Envoyer un SMS au client", action: function () { B.toast("SMS envoyé à Mehdi R.", { type: "succes" }); } },
+      { separateur: true },
+      { libelle: "Rembourser", desactive: true },
+      { libelle: "Annuler la commande", danger: true, action: function () { B.confirmer({ titre: "Annuler la commande n° 218 ?", texte: "La cuisine verra le bon barré.", confirmer: "Annuler la commande", annuler: "Garder", danger: true }); } }
+    ];
+  });
+
+  /* --- Palette : commandes --- */
+  function aller(id) { return function () { var s = $(id); if (s) { s.scrollIntoView({ block: "start" }); } }; }
+  var cmd = [
+    { id: "theme", libelle: "Basculer le thème clair / sombre", groupe: "Préférences", motsCles: ["theme", "sombre", "clair", "mode", "nuit"], raccourci: "Ctrl+Maj+L", action: function () { B.theme.basculer(); } },
+    { id: "mouvement", libelle: "Réduire les animations", groupe: "Préférences", motsCles: ["animation", "mouvement", "accessibilite"], action: function () { $("mouvement-reduit").click(); } },
+    { id: "densite", libelle: "Densité compacte des tableaux", groupe: "Préférences", motsCles: ["densite", "compact", "lignes"], action: function () { $("densite").querySelector("[data-densite=compacte]").click(); } },
+    { id: "nouvelle", libelle: "Nouvelle commande", groupe: "Actions", motsCles: ["commande", "caisse", "ticket", "vente"], raccourci: "Ctrl+Maj+N", action: function () { B.toast("Nouvelle commande ouverte à la caisse.", { type: "info" }); } },
+    { id: "pause", libelle: "Mettre un canal de livraison en pause", groupe: "Actions", motsCles: ["uber", "deliveroo", "pause", "rush", "livraison"], action: function () { $("rg-pause").click(); } },
+    { id: "rupture", libelle: "Déclarer une rupture de stock", groupe: "Actions", motsCles: ["stock", "rupture", "epuise", "carte"], action: function () { B.toast("Rupture déclarée : pain burger. La carte en ligne est à jour.", { type: "succes" }); } },
+    { id: "sms", libelle: "Prévenir un client par SMS", groupe: "Actions", motsCles: ["sms", "client", "message", "retard"], action: function () { B.toast("SMS prêt à envoyer.", { type: "info" }); } }
+  ];
+  APPS.forEach(function (a) {
+    cmd.push({ id: "app-" + a.id, libelle: "Ouvrir " + a.nom, groupe: "Apps", type: "App", motsCles: [a.nom, a.id], icone: '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path fill-rule="evenodd" d="' + a.d + '"/></svg>', action: function () { B.toast("App " + a.nom + " : elle s'ouvrira ici.", { type: "info" }); } });
+  });
+  [["couleurs", "Couleurs"], ["icones", "Icônes d'apps"], ["tableau", "Tableau triable"], ["volets", "Volets liste et détail"], ["menu", "Menu contextuel"], ["chargement", "Squelette et état vide"]].forEach(function (s) {
+    cmd.push({ id: "voir-" + s[0], libelle: "Voir : " + s[1], groupe: "Système d'interface", type: "Section", motsCles: [s[1]], action: aller(s[0]) });
+  });
+  B.palette.enregistrer(cmd);
+  $("palette-faute").addEventListener("click", function () { B.palette.ouvrir({ requete: "livraizon" }); });
+  var k1 = $("kbd-palette"); k1.appendChild(B.touchesRaccourci("Ctrl+K"));
+  var k2 = $("kbd-bouton"); k2.parentNode.replaceChild(B.touchesRaccourci("Ctrl+K"), k2);
+
+  /* --- Squelette : stock --- */
+  var STOCK = [["Pain burger", "18 pièces", "rupture vers 20 h"], ["Steak haché 150 g", "42 pièces", "suffisant"], ["Cheddar tranches", "1,2 kg", "commander demain"], ["Tortillas XL", "64 pièces", "suffisant"], ["Sauce algérienne", "2 bidons", "suffisant"], ["Frites surgelées", "8 kg", "commander demain"]];
+  function chargerStock(duree) {
+    var z = $("zone-stock"), pret = null;
+    z.innerHTML = "";
+    B.squelette(z, function (fin) {
+      setTimeout(function () {
+        var t = el("table", "b-tableau"); t.setAttribute("aria-label", "Stock à surveiller");
+        var tb = el("tbody");
+        STOCK.forEach(function (s) {
+          var tr = el("tr"); tr.appendChild(el("td", null, s[0])); tr.appendChild(el("td", "b-num", s[1]));
+          var td = el("td", "b-num"); var etat = s[2] === "suffisant" ? "prete" : (s[2].indexOf("rupture") === 0 ? "retard" : "preparer");
+          td.appendChild(el("span", "b-pastille b-pastille--" + etat, s[2])); tr.appendChild(td); tb.appendChild(tr);
+        });
+        t.appendChild(tb);
+        pret = t;
+        fin();
+      }, duree);
+    }, { lignes: 6, surFin: function () { if (pret) { z.appendChild(pret); } } });
+  }
+  chargerStock(900);
+  $("recharger").addEventListener("click", function () { chargerStock(1200); });
+
+  /* --- État vide --- */
+  var VIDES = {
+    premier: { picto: "caisse", titre: "Aucun ingrédient suivi pour l'instant", texte: "Ajoutez vos 10 ingrédients les plus utilisés : Pelyo vous préviendra avant la rupture.", actions: [{ libelle: "Ajouter un ingrédient", fn: function () { B.toast("Fiche ingrédient ouverte.", { type: "info" }); } }, { libelle: "Importer depuis la carte", fn: function () { B.toast("42 ingrédients trouvés dans votre carte.", { type: "succes" }); } }] },
+    recherche: { picto: "recherche", titre: "Rien pour « burgr »", texte: "Vouliez-vous dire « burger » ? Vérifiez l'orthographe ou retirez un filtre.", actions: [{ libelle: "Chercher « burger »", fn: function () { B.palette.ouvrir({ requete: "burger" }); } }] },
+    servi: { picto: "servi", reussite: true, titre: "Tout est servi", texte: "Aucune commande en attente. Prochain pic prévu vers 19 h 30." }
+  };
+  Array.prototype.forEach.call($("choix-vide").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call($("choix-vide").querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      B.etatVide($("zone-vide"), VIDES[b.getAttribute("data-vide")]);
+    });
+  });
+  B.etatVide($("zone-vide"), VIDES.premier);
+
+  /* --- Sommaire : lien actif selon la section visible --- */
+  var liens = Array.prototype.slice.call(doc.querySelectorAll(".b-nav__lien"));
+  if ("IntersectionObserver" in window) {
+    var obs = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) {
+        if (en.isIntersecting) {
+          liens.forEach(function (l) { l.setAttribute("aria-current", l.getAttribute("href") === "#" + en.target.id ? "true" : "false"); });
+        }
+      });
+    }, { root: $("travail"), rootMargin: "0px 0px -70% 0px" });
+    Array.prototype.forEach.call(doc.querySelectorAll(".b-section"), function (s) { obs.observe(s); });
+  }
+
+  B.init();
+  $("version-ds").textContent = B.version;
+  doc.documentElement.setAttribute("data-b-pret", "");
+}());
+</script>
+</body>
+</html>
