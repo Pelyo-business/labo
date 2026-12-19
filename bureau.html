@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr" class="b-page" data-b-theme="sombre">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pelyo · logiciel</title>
+<script>
+/* Garde-fous avant le premier rendu (étape D) : thème, densité, animations,
+   taille d'écran, file d'erreurs, fichiers non chargés, filet si rien ne s'affiche.
+   ES5, aucune dépendance. Doit rester en tête, avant les feuilles de style. */
+(function () {
+  "use strict";
+  var h = document.documentElement;
+  window.__bErreurs = [];
+  window.__bRessourcesKO = [];
+  window.addEventListener("error", function (e) {
+    var cible = e && e.target;
+    if (cible && cible !== window && (cible.src || cible.href)) {
+      window.__bRessourcesKO.push(String(cible.src || cible.href));
+      return;
+    }
+    if (window.__bErreurs && window.__bErreurs.push) { window.__bErreurs.push({ erreur: e.error || e.message, origine: "démarrage" }); }
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) {
+    if (window.__bErreurs && window.__bErreurs.push) { window.__bErreurs.push({ erreur: e.reason, origine: "démarrage" }); }
+  });
+  function lire(cle) {
+    try { var v = window.localStorage.getItem(cle); return v === null ? null : JSON.parse(v); } catch (e) { return null; }
+  }
+  try {
+    var t = window.localStorage.getItem("pelyo.bureau.theme");
+    if (t === "clair" || t === "sombre") { h.setAttribute("data-b-theme", t); }
+  } catch (e) { /* stockage indisponible : valeurs par défaut */ }
+  var densite = lire("pelyo:bureau:pref:densite");
+  var mouvement = lire("pelyo:bureau:pref:mouvement");
+  if (mouvement === "reduit") { h.setAttribute("data-b-mouvement", "reduit"); }
+  function mesurer() {
+    var l = window.innerWidth, ht = window.innerHeight;
+    var d = (densite === "compacte" || densite === "confortable") ? densite : (ht < 800 ? "compacte" : "confortable");
+    h.setAttribute("data-b-densite", d);
+    if (l < 1024) { h.setAttribute("data-b-petit", ""); } else { h.removeAttribute("data-b-petit"); }
+  }
+  window.__bMesurer = mesurer;
+  mesurer();
+  window.addEventListener("resize", function () { if (window.__bMesurer) { window.__bMesurer(); } });
+  window.setTimeout(function () {
+    if (h.hasAttribute("data-b-pret")) { return; }
+    h.className += " b-lent";
+  }, 8000);
+}());
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=0.58.0-0c64c07">
+<link rel="stylesheet" href="src/bureau.css?v=0.58.0-0c64c07">
+<link rel="stylesheet" href="src/bureau-app.css?v=0.58.0-0c64c07">
+<link rel="stylesheet" href="src/bureau-transitions.css?v=0.58.0-0c64c07">
+<link rel="icon" href="assets/logo-toque.png">
+<meta name="robots" content="noindex, nofollow"><script>window.PELYO_ENV={nom:"LABO",version:"v0.58.0",detail:"v0.58.0+0c64c07"};</script><style>.envb{display:inline-flex;align-items:center;flex:none;margin-left:7px;padding:1px 5px;border-radius:6px;vertical-align:2px;background:#4F8BD4;color:#0B0B0C;border:1px solid #4F8BD4;font:600 8.5px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;white-space:nowrap}b:has(>.envb-nom){display:flex!important;align-items:center;min-width:0}.envb-nom{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} print{.envb{display:none}}</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="b-metal" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#ffd7ae"/><stop offset=".22" stop-color="#ff9d52"/><stop offset=".5" stop-color="#ff6a1a"/><stop offset=".74" stop-color="#cf4d08"/><stop offset=".9" stop-color="#ff8c42"/><stop offset="1" stop-color="#ffb67a"/></linearGradient>
+<linearGradient id="b-metal-p" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#ffe6cc"/><stop offset=".35" stop-color="#ffab66"/><stop offset=".7" stop-color="#ff7a30"/><stop offset="1" stop-color="#e65a12"/></linearGradient>
+<linearGradient id="b-metal-c" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#fff0dc"/><stop offset=".3" stop-color="#ffc48a"/><stop offset=".65" stop-color="#ff9a4a"/><stop offset="1" stop-color="#ffb877"/></linearGradient>
+<linearGradient id="b-metal-m" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#ff9d52"/><stop offset=".45" stop-color="#ff6a1a"/><stop offset=".8" stop-color="#e0560e"/><stop offset="1" stop-color="#ff7a30"/></linearGradient>
+<linearGradient id="b-metal-s" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#d9600f"/><stop offset=".55" stop-color="#a83e06"/><stop offset="1" stop-color="#c84e0b"/></linearGradient>
+<linearGradient id="b-lmetal-c" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#ffc58f"/><stop offset=".5" stop-color="#ff9a4a"/><stop offset="1" stop-color="#ffab66"/></linearGradient>
+<linearGradient id="b-lmetal-m" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#ff8a3a"/><stop offset=".5" stop-color="#f25f12"/><stop offset="1" stop-color="#d9520b"/></linearGradient>
+<linearGradient id="b-lmetal-s" gradientUnits="userSpaceOnUse" x1="2" y1="1" x2="22" y2="23"><stop offset="0" stop-color="#c24607"/><stop offset=".55" stop-color="#8f3205"/><stop offset="1" stop-color="#a73c06"/></linearGradient>
+</defs></svg>
+
+<!-- Garde-fou : écran trop petit (moins de 1024 px de large) -->
+<div class="b-trop-petit" role="alert">
+  <img src="assets/logo-toque.png" alt="" width="56" height="56">
+  <h1>Écran trop étroit pour le logiciel</h1>
+  <p>Le logiciel Pelyo a besoin d'au moins 1024 pixels de large. Agrandissez la fenêtre, ou ouvrez l'espace gérant sur téléphone ou tablette.</p>
+</div>
+
+<div class="b-coque b-coque--logiciel" id="coque">
+
+  <nav class="b-rail" aria-label="Apps">
+    <a class="b-rail__logo" href="#/accueil" aria-label="Pelyo, accueil"><img src="assets/logo-toque.png" alt="" width="36" height="36"></a>
+    <div class="b-rail__apps" id="rail-apps"></div>
+    <div class="b-rail__bas">
+      <button class="b-bouton b-bouton--discret b-bouton--icone" type="button" data-b-palette-ouvrir aria-label="Aide et commandes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2-2.4 3.6"/><path d="M12 16.8v.2"/></svg>
+      </button>
+      <button class="b-bouton b-bouton--discret b-bouton--icone" type="button" data-b-theme-bascule aria-pressed="false" aria-label="Changer de thème">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <a class="b-avatar" href="#/reglages/compte" title="Inès Morel, gérante" aria-label="Mon compte">IM</a>
+    </div>
+  </nav>
+
+  <aside class="b-nav" id="nav" aria-label="Menu de l'app"></aside>
+
+  <header class="b-haut">
+    <nav class="b-fil" id="fil" aria-label="Fil d'Ariane"></nav>
+    <button class="b-recherche" type="button" data-b-palette-ouvrir aria-label="Rechercher ou lancer une commande (Ctrl K)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <span class="b-recherche__texte">Rechercher une commande, un client, une action…</span>
+      <span class="b-recherche__touches"></span>
+    </button>
+  </header>
+
+  <main class="b-travail" id="travail" tabindex="-1">
+    <div class="b-demarrage" id="demarrage" aria-live="polite">
+      <div>
+        <p>Ouverture du logiciel…</p>
+        <p class="b-demarrage__lent">Le chargement est plus long que prévu. <a class="b-lien" href="">Recharger la page</a> ou ouvrir <a class="b-lien" href="?sante=1">l'état du logiciel</a>.</p>
+      </div>
+    </div>
+    <div id="vue"></div>
+  </main>
+
+  <footer class="b-barre-etat" id="barre-etat" role="status">
+    <span class="b-barre-etat__connexion" id="etat-connexion" data-etat="en-ligne">En ligne</span>
+    <span id="etat-donnees">Données de démonstration</span>
+    <a class="b-barre-etat__erreurs" id="etat-erreurs" href="#/sante" hidden></a>
+    <span class="b-barre-etat__fin">
+      <span id="etat-recherche">Ctrl K pour tout chercher</span>
+      <span id="etat-version"></span>
+    </span>
+  </footer>
+</div>
+
+<script src="vendor/leaflet/leaflet.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-logique.js?v=0.58.0-0c64c07"></script>
+<script src="src/pelyo-config.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-bus.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-donnees.js?v=0.58.0-0c64c07"></script>
+<script src="src/modules/catalogue.js?v=0.58.0-0c64c07"></script>
+<script src="src/modules.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-coque.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-vues.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-apps.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-apps-gestion.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-service.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-paie.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-pdf.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-apps-rh.js?v=0.58.0-0c64c07"></script>
+<script src="src/pelyo-qr.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-publication.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-apps-service.js?v=0.58.0-0c64c07"></script>
+<script src="src/bureau-apps-ia.js?v=0.58.0-0c64c07"></script>
+<script>
+(function () {
+  "use strict";
+  try {
+    window.PelyoLogiciel.demarrer();
+  } catch (e) {
+    var d = document.getElementById("demarrage");
+    if (d) {
+      d.innerHTML = "";
+      var p = document.createElement("p");
+      p.textContent = "Le logiciel n'a pas pu démarrer. Rechargez la page ; si le problème revient, ouvrez l'état du logiciel (adresse terminée par ?sante=1).";
+      d.appendChild(p);
+    }
+    if (window.__bErreurs && window.__bErreurs.push) { window.__bErreurs.push({ erreur: e, origine: "démarrage" }); }
+  }
+}());
+</script>
+</body>
+</html>
