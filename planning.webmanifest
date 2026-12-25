@@ -1,0 +1,12 @@
+{
+  "name": "Mon planning",
+  "short_name": "Planning",
+  "description": "Mes horaires de travail, envoyés par mon restaurant.",
+  "display": "standalone",
+  "background_color": "#F6F5F3",
+  "theme_color": "#D9631E",
+  "icons": [
+    { "src": "assets/icone-planning-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icone-planning-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
