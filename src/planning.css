@@ -1,0 +1,49 @@
+/* « Mon planning » — la web-app des employés. Une vue d'agenda aussi simple que celle de Google Agenda, aux couleurs de Pelyo.
+   Charte : l'orange est la seule couleur d'action, jamais de bouton plein. Tout est préfixé .p- . */
+:root{ --p-fond:#F6F5F3; --p-carte:#FFFFFF; --p-trait:#E4E0DB; --p-texte:#1C1A18; --p-doux:#6F6A64; --p-orange:#D9631E; --p-orange-doux:rgba(217,99,30,.10); --p-ok:#2E9E66; color-scheme: light dark; }
+@media (prefers-color-scheme: dark){ :root{ --p-fond:#0B0B0C; --p-carte:#17171A; --p-trait:#2A2A2E; --p-texte:#F2EEE9; --p-doux:#A19B94; --p-orange:#F07A2E; --p-orange-doux:rgba(240,122,46,.14); --p-ok:#4CC38A; } }
+*{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; }
+body{ margin: 0; background: var(--p-fond); color: var(--p-texte); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.p-app{ max-width: 520px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+.p-note{ margin: 24px 0; color: var(--p-doux); text-align: center; font-size: 14px; }
+.p-tete{ display: flex; align-items: center; gap: 12px; padding-top: 6px; }
+.p-tete img{ width: 36px; height: 36px; border-radius: 9px; }
+.p-resto{ margin: 0; color: var(--p-doux); font-size: 13px; font-weight: 600; }
+.p-titre{ margin: 0; font-size: 24px; line-height: 1.15; letter-spacing: -.02em; }
+.p-hors{ margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; color: var(--p-doux); box-shadow: inset 0 0 0 1px var(--p-trait); }
+.p-banniere{ padding: 14px 16px; border-radius: 16px; background: var(--p-orange-doux); box-shadow: inset 0 0 0 1.5px var(--p-orange); }
+.p-banniere h2{ margin: 0 0 6px; font-size: 16px; }
+.p-banniere ul{ margin: 0 0 12px; padding-left: 18px; font-size: 14px; }
+.p-recu{ margin: 0; color: var(--p-ok); font-size: 14px; font-weight: 600; }
+.p-bouton{ appearance: none; font: inherit; font-weight: 600; font-size: 15px; padding: 10px 16px; min-height: 44px; border-radius: 12px; background: transparent; color: var(--p-orange); box-shadow: inset 0 0 0 1.5px var(--p-orange); border: 0; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.p-bouton:active{ background: var(--p-orange-doux); }
+.p-bouton:focus-visible, .p-jour-bouton:focus-visible{ outline: 3px solid var(--p-orange); outline-offset: 2px; }
+.p-semaine{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px 6px; border-radius: 16px; background: var(--p-carte); box-shadow: inset 0 0 0 1px var(--p-trait); }
+.p-jour-bouton{ appearance: none; border: 0; background: transparent; font: inherit; color: var(--p-texte); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; cursor: pointer; border-radius: 12px; }
+.p-jour-nom{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--p-doux); }
+.p-jour-num{ width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 16px; font-variant-numeric: tabular-nums; }
+.p-jour-bouton[data-aujourdhui="1"] .p-jour-num{ box-shadow: inset 0 0 0 2px var(--p-orange); color: var(--p-orange); font-weight: 700; }
+.p-jour-point{ width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.p-jour-bouton[data-service="1"] .p-jour-point{ background: var(--p-orange); }
+.p-resume{ margin: 0; padding: 0 4px; color: var(--p-doux); font-size: 14px; }
+.p-resume strong{ color: var(--p-texte); }
+.p-agenda{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.p-sem{ margin: 14px 4px 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--p-doux); font-weight: 600; }
+.p-jour{ display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 8px 0; scroll-margin-top: 12px; }
+.p-jour-date{ text-align: center; padding-top: 4px; }
+.p-jour-date b{ display: block; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.p-jour-date span{ font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--p-doux); }
+.p-jour[data-aujourdhui="1"] .p-jour-date b{ color: var(--p-orange); }
+.p-jour[data-passe="1"]{ opacity: .55; }
+.p-service{ display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: var(--p-carte); box-shadow: inset 4px 0 0 var(--p-orange), inset 0 0 0 1px var(--p-trait); margin-bottom: 6px; }
+.p-service-heure{ font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; }
+.p-service-detail{ font-size: 13px; color: var(--p-doux); }
+.p-repos{ margin: 0; padding: 12px 4px; color: var(--p-doux); font-size: 14px; }
+.p-pied{ display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.p-aide{ margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; color: var(--p-doux); box-shadow: inset 0 0 0 1px var(--p-trait); }
+.p-aide ol{ margin: 6px 0 0; padding-left: 20px; }
+.p-vide{ margin: 40px 0 10px; text-align: center; }
+.p-vide h1{ margin: 0 0 8px; font-size: 22px; }
+.p-vide p{ margin: 0; color: var(--p-doux); }
+.p-prive{ margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--p-doux); }

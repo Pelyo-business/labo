@@ -1,0 +1,65 @@
+/* Transitions de page de Pelyo bureau.
+   Principe : on anime ce qui ARRIVE (jamais d'attente avant d'afficher), vite au début et doux à la fin,
+   et la direction suit la place de l'app dans le rail (descendre dans le rail = le contenu monte de dessous).
+   Toutes les durées passent par les variables --b-dur-* / --b-pas : « animations réduites » les met à zéro.
+   L'attribut data-b-trans est posé par bureau-coque.js (annoncerTransition) ; tests : bureau-logiciel-navigateur. */
+:root{ --b-ease-page: cubic-bezier(.16, 1, .3, 1); }
+
+/* Célébration d'un premier succès (v0.44.0) */
+/* Mascotte (v0.46.0) */
+@keyframes b-mascotte-bal{ 0%, 100%{ transform: translateY(0) rotate(-2deg); } 50%{ transform: translateY(-2px) rotate(2deg); } }
+@keyframes b-mascotte-clin{ 0%, 44%, 50%, 100%{ transform: scaleY(1); } 47%{ transform: scaleY(.1); } }
+@keyframes b-mascotte-saut{ 0%{ transform: translateY(0) scale(1); } 30%{ transform: translateY(-10px) scale(1.08, .94); } 55%{ transform: translateY(0) scale(.96, 1.04); } 75%{ transform: translateY(-3px); } 100%{ transform: none; } }
+@keyframes b-celebre-entree{ from{ opacity: 0; transform: translate(-50%, -46%) scale(.9); } to{ opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@keyframes b-celebre-anneau{ from{ transform: scale(.55); opacity: 0; } 60%{ opacity: 1; } to{ transform: scale(1); opacity: 1; } }
+@keyframes b-celebre-onde{ from{ transform: scale(.8); opacity: .55; } to{ transform: scale(2.1); opacity: 0; } }
+@keyframes b-page-bas{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-page-haut{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-page-vue{ from{ opacity: .25; } to{ opacity: 1; } }
+@keyframes b-page-entree{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-carte-entree{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-nav-entree{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-fil-entree{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes b-barre-rail{ from{ transform: scaleY(0); opacity: 0; } to{ transform: scaleY(1); opacity: 1; } }
+@keyframes b-trait-titre{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+
+/* Contenu de la page : chaque bloc arrive à la suite du précédent */
+:root[data-b-trans="app"][data-b-sens="bas"] #vue > *{ animation: b-page-bas var(--b-dur-page) var(--b-ease-page) backwards; }
+:root[data-b-trans="app"][data-b-sens="haut"] #vue > *{ animation: b-page-haut var(--b-dur-page) var(--b-ease-page) backwards; }
+:root[data-b-trans="vue"] #vue > *{ animation: b-page-vue var(--b-dur-page) var(--b-ease-page) backwards; }
+:root[data-b-trans="entree"] #vue > *{ animation: b-page-entree var(--b-dur-page) var(--b-ease-page) backwards; }
+:root[data-b-trans] #vue > *:nth-child(2){ animation-delay: var(--b-pas); }
+:root[data-b-trans] #vue > *:nth-child(3){ animation-delay: calc(var(--b-pas) * 2); }
+:root[data-b-trans] #vue > *:nth-child(4){ animation-delay: calc(var(--b-pas) * 3); }
+:root[data-b-trans] #vue > *:nth-child(n+5){ animation-delay: calc(var(--b-pas) * 4); }
+
+/* Cartes et tuiles : elles « tombent en place » l'une après l'autre */
+:root[data-b-trans="app"] #vue .b-svc-kpis > *, :root[data-b-trans="app"] #vue .b-svc-grille > *, :root[data-b-trans="app"] #vue .b-lanceur > *,
+:root[data-b-trans="entree"] #vue .b-svc-kpis > *, :root[data-b-trans="entree"] #vue .b-svc-grille > *, :root[data-b-trans="entree"] #vue .b-lanceur > *{
+  animation: b-carte-entree var(--b-dur-page) var(--b-ease-page) backwards; animation-delay: calc(var(--b-pas) * 3);
+}
+:root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *:nth-child(2){ animation-delay: calc(var(--b-pas) * 4); }
+:root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *:nth-child(3){ animation-delay: calc(var(--b-pas) * 5); }
+:root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *:nth-child(4){ animation-delay: calc(var(--b-pas) * 6); }
+:root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *:nth-child(5){ animation-delay: calc(var(--b-pas) * 7); }
+:root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *:nth-child(n+6){ animation-delay: calc(var(--b-pas) * 8); }
+
+/* Menu latéral et fil d'Ariane : le menu de la nouvelle app glisse depuis la gauche */
+:root[data-b-trans="app"] .b-nav > *, :root[data-b-trans="entree"] .b-nav > *{ animation: b-nav-entree var(--b-dur-page) var(--b-ease-page) backwards; }
+:root[data-b-trans="app"] .b-nav > *:nth-child(2), :root[data-b-trans="entree"] .b-nav > *:nth-child(2){ animation-delay: var(--b-pas); }
+:root[data-b-trans="app"] .b-nav > *:nth-child(3), :root[data-b-trans="entree"] .b-nav > *:nth-child(3){ animation-delay: calc(var(--b-pas) * 2); }
+:root[data-b-trans="vue"] .b-nav__corps{ animation: none; }
+:root[data-b-trans] .b-fil{ animation: b-fil-entree var(--b-dur-page) var(--b-ease-page) backwards; }
+
+/* Rail : la barre orange de l'app active se déploie ; le trait sous les titres se dessine */
+.b-rail__app[aria-current="page"]::before{ transform-origin: center; animation: b-barre-rail var(--b-dur-3) var(--b-ease-ressort) backwards; }
+:root[data-b-trans="app"] .b-entete::after, :root[data-b-trans="entree"] .b-entete::after{ transform-origin: left; animation: b-trait-titre var(--b-dur-page) var(--b-ease-page) calc(var(--b-pas) * 4) backwards; }
+
+/* Changement de thème : les grandes surfaces fondent au lieu de claquer */
+.b-coque, .b-rail, .b-nav, .b-haut, .b-travail, .b-carte, .b-tableau, .b-lanceur{
+  transition: background-color var(--b-dur-4) var(--b-ease-out), box-shadow var(--b-dur-4) var(--b-ease-out), border-color var(--b-dur-4) var(--b-ease-out);
+}
+
+/* Pas de cascade ni de rebond : un seul fondu bref pour toute la page, jamais de décalage entre les blocs (v0.46.0) */
+:root[data-b-trans] #vue > *, :root[data-b-trans] #vue :is(.b-svc-kpis, .b-svc-grille, .b-lanceur) > *{ animation-delay: 0ms !important; animation-duration: min(var(--b-dur-page), 140ms) !important; }
+:root[data-b-trans="vue"] #vue > *{ animation-duration: min(var(--b-dur-page), 90ms) !important; }
